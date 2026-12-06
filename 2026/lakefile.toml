@@ -1,0 +1,6 @@
+name = "aoc2026"
+defaultTargets = ["AoC"]
+testDriver = "AoC"
+
+[[lean_lib]]
+name = "AoC"
