@@ -6,6 +6,9 @@ import Std.Data.HashSet
 macro "include_trimmed " path:str : term =>
   `((include_str $path).trimAscii.toString)
 
+def String.repeat (s : String) (n : Nat) : String :=
+  String.join (List.replicate n s)
+
 -- a point on a grid
 structure Point where
   x : Int
