@@ -1,34 +1,88 @@
 -- # Day 3: Foggy Forest
 
 import AoC.Util
+open Std
 
 namespace Day03
 
--- parse into 2-dim array
-def parseInput (input : String) : Array (Array Char) :=
-  ((input.splitOn "\n").map fun line => line.toList.toArray).toArray
+def isSquare (grid : HashSet Point) (p : Point) (n : Int): Bool :=
+  let corners := [p, p + ⟨n, 0⟩, p + ⟨0, n⟩, p + ⟨n, n⟩]
+  corners.all grid.contains
 
-def isTree (grid : Array (Array Char)) (x y : Nat) : Bool :=
-  (grid.getD y #[]).getD x '.' == '#'
+def g := parsePoints "#...#
+.....
+.....
+.....
+#...#"
 
-def squares (grid : Array (Array Char)) : Nat := Id.run do
+#guard isSquare g ⟨0, 0⟩ 4
+#guard !isSquare g ⟨0, 0⟩ 3
+#guard !isSquare g ⟨1, 0⟩ 4
+
+def isRotatedSquare(grid : HashSet Point)  (p : Point) (delta : Point): Bool :=
+  let turn := delta.rotate
+  let corners := [p, p + delta, p + delta + turn, p + turn]
+  corners.all grid.contains
+
+#guard isRotatedSquare (parsePoints ".#...
+....#
+.....
+#....
+...#.") ⟨1, 0⟩ ⟨3, 1⟩
+
+def squares (grid : HashSet Point) : Nat := Id.run do
   let mut count := 0
-  for x in [0:grid.size] do
-    for y in [0:grid.size] do
-      if (isTree grid x y) then
-        for n in [1:grid.size] do
-          if (isTree grid (x+n) y) &&
-              (isTree grid x (y+n)) &&
-              (isTree grid (x+n) (y+n)) then
-            count := count + 1
+  for p in grid do
+    for q in grid do
+      if q.y == p.y && q.x > p.x && isSquare grid p (q.x - p.x) then
+        count := count + 1
   return count
+
+#guard squares (parsePoints "#..#
+.##.
+.##.
+#..#") == 2
+
+-- grid aligned _and_ rotated squares
+
+def rotatedSquares (grid : HashSet Point) : Nat := Id.run do
+  let mut count := 0
+  for p in grid do
+    for q in grid do
+      let side := q-p
+      if side.x ≥ 1 && side.y ≥ 0 && isRotatedSquare grid p side then
+        count := count+1
+  return count
+
+#guard rotatedSquares (parsePoints ".#...
+....#
+.....
+#....
+...#.") == 1
+
+#guard rotatedSquares (parsePoints "#..#
+.##.
+.##.
+#..#") == 2
+
+#guard rotatedSquares (parsePoints "#######
+#######
+#######
+#######
+#######
+#######
+#######") == 196
 
 
 def part1 (input : String) : Nat :=
-  squares (parseInput input)
+  squares (parsePoints input)
 
+def part2 (input : String) : Nat :=
+  rotatedSquares (parsePoints input)
 
 #guard part1 (include_trimmed "../03/input.txt") == 288
+#guard part2 (include_trimmed "../03/input.txt") == 1164
+
 
 #guard part1 (include_trimmed "../03/sample.txt") == 5
 #guard part1 "#...#
@@ -37,15 +91,26 @@ def part1 (input : String) : Nat :=
 .....
 #...#" == 1
 
-#guard squares (parseInput "#..#
-.##.
-.##.
-#..#") == 2
+#guard part1 "#####
+#####
+#####
+#####
+#####" == 30
 
 #guard part1 "#####
 #####
 #####
 #####
 #####" == 30
+
+#guard part2 "#######
+#######
+#######
+#######
+#######
+#######
+#######" == 196
+
+
 
 end Day03
